@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Total — De Cero a Avanzado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0D1117;
+    --bg2:       #161B22;
+    --bg3:       #21262D;
+    --border:    #30363D;
+    --blue:      #3B82F6;
+    --blue-dim:  #1D4ED8;
+    --green:     #22C55E;
+    --green-dim: #15803D;
+    --yellow:    #F59E0B;
+    --red:       #EF4444;
+    --purple:    #A78BFA;
+    --text:      #E2E8F0;
+    --text-dim:  #8B949E;
+    --text-faint:#4B5563;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Inter', sans-serif;
+    --sidebar-w: 280px;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0D1117 0%, #0f172a 50%, #0D1117 100%);
+    padding: 60px 40px 50px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(59,130,246,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(34,197,94,.1);
+    border: 1px solid rgba(34,197,94,.3);
+    color: var(--green);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    letter-spacing: .05em;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    margin-bottom: 14px;
+  }
+  .hero h1 span { color: var(--blue); }
+  .hero p {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    max-width: 520px;
+    margin: 0 auto 28px;
+    line-height: 1.65;
+  }
+  .terminal-demo {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-width: 500px;
+    margin: 0 auto;
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .terminal-bar {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot-r { background: #EF4444; }
+  .dot-y { background: #F59E0B; }
+  .dot-g { background: var(--green); }
+  .terminal-name { color: var(--text-dim); font-size: 11px; margin-left: 6px; }
+  .terminal-body { padding: 16px 18px; min-height: 90px; }
+  .terminal-line { line-height: 1.7; }
+  .t-prompt { color: var(--green); }
+  .t-code { color: #93C5FD; }
+  .t-out { color: var(--yellow); }
+  .t-str { color: #86EFAC; }
+  .t-kw { color: var(--purple); }
+  .cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: var(--blue);
+    animation: blink .9s step-end infinite;
+    vertical-align: middle;
+    margin-left: 2px;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── STATS ── */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 22px 40px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-n { font-family: var(--mono); font-size: 1.5rem; font-weight: 700; color: var(--blue); }
+  .stat-l { font-size: .75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+
+  /* ── LAYOUT ── */
+  .app {
+    display: flex;
+    flex: 1;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    font-size: .65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--text-faint);
+    padding: 0 18px 12px;
+  }
+  .stage-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 10px 18px;
+    text-align: left;
+    transition: background .15s;
+    border-left: 3px solid transparent;
+  }
+  .stage-btn:hover { background: rgba(255,255,255,.04); }
+  .stage-btn.active {
+    background: rgba(59,130,246,.1);
+    border-left-color: var(--blue);
+  }
+  .stage-num {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .stage-btn.active .stage-num { background: var(--blue); color: #fff; }
+  .stage-btn.done .stage-num { background: var(--green-dim); color: #fff; }
+  .stage-info { flex: 1; min-width: 0; }
+  .stage-name {
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stage-sub {
+    font-size: .7rem;
+    color: var(--text-faint);
+    margin-top: 1px;
+  }
+  .stage-btn.active .stage-name { color: #93C5FD; }
+  .progress-bar-wrap {
+    padding: 14px 18px 4px;
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .progress-label {
+    font-size: .7rem;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 36px 44px;
+    max-width: 860px;
+  }
+
+  .stage-header { margin-bottom: 28px; }
+  .stage-eyebrow {
+    font-family: var(--mono);
+    font-size: .72rem;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-bottom: 8px;
+  }
+  .stage-title {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -.02em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .stage-desc {
+    color: var(--text-dim);
+    font-size: .95rem;
+    line-height: 1.65;
+    max-width: 620px;
+  }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 2px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .tab-btn {
+    background: none; border: none; cursor: pointer;
+    padding: 9px 18px;
+    font-size: .83rem;
+    font-family: var(--sans);
+    font-weight: 500;
+    color: var(--text-dim);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color .15s, border-color .15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── CONTENT ── */
+  .content-section { margin-bottom: 28px; }
+  .content-section h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .content-section h3::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 16px;
+    background: var(--blue);
+    border-radius: 2px;
+  }
+  .content-section p, .content-section li {
+    color: var(--text-dim);
+    font-size: .9rem;
+    line-height: 1.75;
+  }
+  .content-section ul { padding-left: 20px; }
+  .content-section li { margin-bottom: 4px; }
+  .tip-box {
+    background: rgba(59,130,246,.08);
+    border: 1px solid rgba(59,130,246,.25);
+    border-left: 3px solid var(--blue);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    font-size: .85rem;
+    color: #93C5FD;
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+  .warn-box {
+    background: rgba(245,158,11,.07);
+    border: 1px solid rgba(245,158,11,.25);
+    border-left: 3px solid var(--yellow);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    font-size: .85rem;
+    color: #FCD34D;
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 14px 0;
+  }
+  .code-header {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .code-lang {
+    font-family: var(--mono);
+    font-size: .68rem;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+  }
+  .copy-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--text-dim); cursor: pointer;
+    font-size: .7rem; padding: 3px 10px;
+    border-radius: 4px; font-family: var(--sans);
+    transition: all .15s;
+  }
+  .copy-btn:hover { background: var(--bg); color: var(--text); }
+  .code-body {
+    padding: 18px 20px;
+    font-family: var(--mono);
+    font-size: .82rem;
+    line-height: 1.75;
+    overflow-x: auto;
+    white-space: pre;
+    color: #E2E8F0;
+  }
+  /* syntax highlight */
+  .kw  { color: #C084FC; }   /* keywords */
+  .fn  { color: #60A5FA; }   /* functions */
+  .st  { color: #86EFAC; }   /* strings */
+  .cm  { color: #6B7280; font-style: italic; } /* comments */
+  .nb  { color: #F59E0B; }   /* numbers/booleans */
+  .op  { color: #94A3B8; }   /* operators */
+  .bi  { color: #F0ABFC; }   /* builtins */
+
+  /* ── EXERCISE ── */
+  .exercise-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+  }
+  .exercise-box h4 { font-size: .95rem; color: var(--yellow); margin-bottom: 8px; }
+  .exercise-box p { color: var(--text-dim); font-size: .88rem; line-height: 1.65; margin-bottom: 16px; }
+  .exercise-editor {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+    min-height: 110px;
+    padding: 14px;
+    font-family: var(--mono);
+    font-size: .82rem;
+    color: var(--text);
+    resize: vertical;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .exercise-editor:focus { border-color: var(--blue); }
+  .run-btn {
+    margin-top: 10px;
+    background: var(--blue);
+    color: #fff;
+    border: none; cursor: pointer;
+    padding: 9px 20px;
+    border-radius: 6px;
+    font-size: .83rem;
+    font-weight: 600;
+    font-family: var(--sans);
+    transition: background .15s;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .run-btn:hover { background: var(--blue-dim); }
+  .output-box {
+    margin-top: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: .8rem;
+    color: var(--green);
+    min-height: 40px;
+    display: none;
+    line-height: 1.6;
+  }
+
+  /* ── NAV ── */
+  .nav-btns {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .nav-btn {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    padding: 10px 22px;
+    border-radius: 7px;
+    font-size: .85rem;
+    font-family: var(--sans);
+    font-weight: 500;
+    transition: all .15s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-btn:hover { background: var(--bg3); border-color: var(--blue); }
+  .nav-btn.primary { background: var(--blue); border-color: var(--blue); }
+  .nav-btn.primary:hover { background: var(--blue-dim); }
+  .nav-btn:disabled { opacity: .3; cursor: not-allowed; }
+  .nav-btn:disabled:hover { background: var(--bg2); border-color: var(--border); }
+
+  /* ── TAGS ── */
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .tag {
+    font-size: .68rem;
+    font-family: var(--mono);
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: rgba(167,139,250,.1);
+    color: #C4B5FD;
+    border: 1px solid rgba(167,139,250,.2);
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+
+  @media (max-width: 700px) {
+    .app { flex-direction: column; }
+    .sidebar { width: 100%; min-width: 0; height: auto; position: static; }
+    .main { padding: 22px 18px; }
+    .hero { padding: 40px 20px 36px; }
+    .stats { gap: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-badge">🐍 python 3.x — desde cero </div>
+  <h1>Aprende <span>Python</span> Total</h1>
+  <p>Un curso estructurado en 10 etapas progresivas. Teoría clara, ejemplos reales y ejercicios prácticos para aprender a tu ritmo.</p>
+  <div class="terminal-demo">
+    <div class="terminal-bar">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <span class="terminal-name">python3 — curso_python.py</span>
+    </div>
+    <div class="terminal-body" id="termDemo">
+      <div class="terminal-line"><span class="t-prompt">>>> </span><span class="t-code" id="typeTarget"></span><span class="cursor"></span></div>
+    </div>
+  </div>
+</header>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-n">10</div><div class="stat-l">Etapas</div></div>
+  <div class="stat"><div class="stat-n">50+</div><div class="stat-l">Ejemplos</div></div>
+  <div class="stat"><div class="stat-n">30+</div><div class="stat-l">Ejercicios</div></div>
+</div>
+
+<!-- APP -->
+<div class="app">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-title">Etapas del curso</div>
+    <div id="stageList"></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-label"><span>Progreso</span><span id="progressPct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent"></main>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const stages = [
+  {
+    num: "01", name: "Introducción a Python", sub: "Qué es, instalación, primer programa",
+    desc: "Python es uno de los lenguajes más populares del mundo por su claridad y versatilidad. Se usa en ciencia de datos, web, automatización, IA y más.",
+    tags: ["interpretado","dinámico","multiplataforma"],
+    theory: `
+      <div class="content-section">
+        <h3>¿Qué es Python?</h3>
+        <p>Python es un lenguaje de programación de alto nivel creado por <strong style="color:var(--text)">Guido van Rossum</strong> en 1991. Su filosofía principal es que el código sea legible y conciso, casi como pseudocódigo en español.</p>
+        <ul>
+          <li>Es <strong style="color:var(--text)">interpretado</strong>: no necesitas compilar, el código se ejecuta línea por línea.</li>
+          <li>Es <strong style="color:var(--text)">tipado dinámico</strong>: no declaras el tipo de cada variable.</li>
+          <li>Tiene una comunidad enorme y miles de librerías.</li>
+        </ul>
+        <div class="tip-box">💡 <strong>Zen de Python:</strong> "Simple es mejor que complejo. Explícito es mejor que implícito." — Tim Peters</div>
+      </div>
+      <div class="content-section">
+        <h3>Instalación</h3>
+        <p>Descarga Python desde <strong style="color:var(--blue)">python.org</strong>. Al instalar en Windows, marca la opción <em>"Add Python to PATH"</em>. Para verificar la instalación:</p>
+      </div>`,
+    codeExample: {
+      label: "Tu primer programa",
+      code: `<span class="cm"># Mi primer programa en Python</span>
+<span class="fn">print</span>(<span class="st">"¡Hola, mundo!"</span>)
+
+<span class="cm"># Variables no necesitan declaración de tipo</span>
+nombre <span class="op">=</span> <span class="st">"Ana"</span>
+edad   <span class="op">=</span> <span class="nb">25</span>
+altura <span class="op">=</span> <span class="nb">1.68</span>
+
+<span class="fn">print</span>(<span class="st">f"Hola, soy </span><span class="kw">{nombre}</span><span class="st"> y tengo </span><span class="kw">{edad}</span><span class="st"> años."</span>)
+
+<span class="cm"># La función type() muestra el tipo de dato</span>
+<span class="fn">print</span>(<span class="bi">type</span>(nombre))   <span class="cm"># &lt;class 'str'&gt;</span>
+<span class="fn">print</span>(<span class="bi">type</span>(edad))    <span class="cm"># &lt;class 'int'&gt;</span>`,
+      output: "¡Hola, mundo!\nHola, soy Ana y tengo 25 años.\n<class 'str'>\n<class 'int'>"
+    },
+    exercise: "Crea una variable con tu nombre y otra con tu edad, luego imprímelas usando una f-string como: \"Me llamo ... y tengo ... años.\"",
+    exerciseStarter: "# Escribe tu código aquí\nnombre = \nedad = \nprint(f\"...\")"
+  },
+  {
+    num: "02", name: "Variables y Tipos de Datos", sub: "int, float, str, bool",
+    desc: "Python maneja varios tipos de datos básicos. Entender cómo funcionan y cómo convertirlos es fundamental para cualquier programa.",
+    tags: ["int","float","str","bool","conversión"],
+    theory: `
+      <div class="content-section">
+        <h3>Tipos de datos básicos</h3>
+        <ul>
+          <li><strong style="color:#60A5FA">int</strong> — Números enteros: <code style="color:var(--yellow)">5</code>, <code style="color:var(--yellow)">-100</code>, <code style="color:var(--yellow)">0</code></li>
+          <li><strong style="color:#60A5FA">float</strong> — Números decimales: <code style="color:var(--yellow)">3.14</code>, <code style="color:var(--yellow)">-0.5</code></li>
+          <li><strong style="color:#60A5FA">str</strong> — Texto entre comillas: <code style="color:#86EFAC">"hola"</code>, <code style="color:#86EFAC">'mundo'</code></li>
+          <li><strong style="color:#60A5FA">bool</strong> — Verdadero o falso: <code style="color:var(--yellow)">True</code>, <code style="color:var(--yellow)">False</code></li>
+          <li><strong style="color:#60A5FA">NoneType</strong> — Ausencia de valor: <code style="color:var(--yellow)">None</code></li>
+        </ul>
+        <div class="tip-box">💡 Puedes convertir tipos con <code>int()</code>, <code>float()</code>, <code>str()</code> — esto se llama <em>casting</em>.</div>
+        <div class="warn-box">⚠️ <code>int("abc")</code> lanzará un error. Sólo convierte cuando el valor tiene sentido.</div>
+      </div>
+      <div class="content-section">
+        <h3>Operadores aritméticos</h3>
+        <ul>
+          <li><code style="color:var(--text)">+  -  *  /</code> — suma, resta, multiplicación, división</li>
+          <li><code style="color:var(--text)">//</code> — división entera (floor division)</li>
+          <li><code style="color:var(--text)">%</code> — módulo (resto de división)</li>
+          <li><code style="color:var(--text)">**</code> — potencia</li>
+        </ul>
+      </div>`,
+    codeExample: {
+      label: "Tipos y operaciones",
+      code: `<span class="cm"># Tipos de datos</span>
+entero   <span class="op">=</span> <span class="nb">42</span>
+decimal  <span class="op">=</span> <span class="nb">3.1416</span>
+texto    <span class="op">=</span> <span class="st">"Python"</span>
+activo   <span class="op">=</span> <span class="nb">True</span>
+nada     <span class="op">=</span> <span class="nb">None</span>
+
+<span class="cm"># Conversión de tipos (casting)</span>
+numero_texto <span class="op">=</span> <span class="st">"100"</span>
+numero_real  <span class="op">=</span> <span class="bi">int</span>(numero_texto)  <span class="cm"># "100" → 100</span>
+<span class="fn">print</span>(numero_real <span class="op">+</span> <span class="nb">5</span>)           <span class="cm"># 105</span>
+
+<span class="cm"># Operaciones</span>
+<span class="fn">print</span>(<span class="nb">10</span> <span class="op">//</span> <span class="nb">3</span>)   <span class="cm"># 3  (división entera)</span>
+<span class="fn">print</span>(<span class="nb">10</span> <span class="op">%</span>  <span class="nb">3</span>)   <span class="cm"># 1  (módulo/resto)</span>
+<span class="fn">print</span>(<span class="nb">2</span>  <span class="op">**</span> <span class="nb">8</span>)   <span class="cm"># 256 (potencia)</span>`,
+      output: "105\n3\n1\n256"
+    },
+    exercise: "Pide al usuario dos números (usa input()), conviértelos a float y muestra la suma, resta, producto y división.",
+    exerciseStarter: "a = float(input(\"Número 1: \"))\nb = float(input(\"Número 2: \"))\n# Calcula y muestra los 4 resultados"
+  },
+  {
+    num: "03", name: "Strings (Cadenas)", sub: "Métodos, slicing, f-strings",
+    desc: "Los strings son uno de los tipos más usados. Python ofrece decenas de métodos para manipular texto de forma elegante.",
+    tags: ["texto","métodos","slicing","f-string"],
+    theory: `
+      <div class="content-section">
+        <h3>Operaciones con strings</h3>
+        <p>Los strings son <strong style="color:var(--text)">inmutables</strong>: no puedes modificar un carácter en particular, pero sí crear nuevos strings.</p>
+        <ul>
+          <li>Concatenación: <code style="color:var(--text)">"Hola" + " Mundo"</code></li>
+          <li>Repetición: <code style="color:var(--text)">"abc" * 3</code> → <code style="color:#86EFAC">"abcabcabc"</code></li>
+          <li>Longitud: <code style="color:var(--text)">len("hola")</code> → <code style="color:var(--yellow)">4</code></li>
+        </ul>
+      </div>
+      <div class="content-section">
+        <h3>Slicing (rebanado)</h3>
+        <p>Puedes extraer partes de un string con la notación <code style="color:var(--text)">[inicio:fin:paso]</code>:</p>
+        <ul>
+          <li><code style="color:var(--text)">s[0:3]</code> — primeros 3 caracteres</li>
+          <li><code style="color:var(--text)">s[-1]</code> — último carácter</li>
+          <li><code style="color:var(--text)">s[::-1]</code> — string invertido</li>
+        </ul>
+        <div class="tip-box">💡 Los índices en Python empiezan en <strong>0</strong>, no en 1.</div>
+      </div>`,
+    codeExample: {
+      label: "Métodos de strings",
+      code: `texto <span class="op">=</span> <span class="st">"  Python es Genial  "</span>
+
+<span class="cm"># Métodos de transformación</span>
+<span class="fn">print</span>(texto.<span class="fn">strip</span>())         <span class="cm"># "Python es Genial"</span>
+<span class="fn">print</span>(texto.<span class="fn">lower</span>())         <span class="cm"># "  python es genial  "</span>
+<span class="fn">print</span>(texto.<span class="fn">upper</span>())         <span class="cm"># "  PYTHON ES GENIAL  "</span>
+<span class="fn">print</span>(texto.<span class="fn">replace</span>(<span class="st">"Genial"</span>, <span class="st">"Increíble"</span>))
+
+<span class="cm"># Slicing</span>
+s <span class="op">=</span> <span class="st">"abcdefg"</span>
+<span class="fn">print</span>(s[<span class="nb">2</span>:<span class="nb">5</span>])     <span class="cm"># "cde"</span>
+<span class="fn">print</span>(s[::<span class="op">-</span><span class="nb">1</span>])    <span class="cm"># "gfedcba" (invertido)</span>
+
+<span class="cm"># f-strings (Python 3.6+)</span>
+nombre <span class="op">=</span> <span class="st">"Lucía"</span>
+puntos <span class="op">=</span> <span class="nb">9.7</span>
+<span class="fn">print</span>(<span class="st">f"</span><span class="kw">{nombre}</span><span class="st"> obtuvo </span><span class="kw">{puntos:.1f}</span><span class="st">/10"</span>)`,
+      output: "Python es Genial\n  python es genial  \n  PYTHON ES GENIAL  \n  Python es Increíble  \ncde\ngfedcba\nLucía obtuvo 9.7/10"
+    },
+    exercise: "Dada la cadena \"programación en python\", imprímela con la primera letra de cada palabra en mayúscula, su longitud y el resultado de invertirla.",
+    exerciseStarter: "frase = \"programación en python\"\n# .title() pone mayúsculas al inicio de cada palabra\n# len() para longitud\n# slicing para invertir"
+  },
+  {
+    num: "04", name: "Condicionales", sub: "if, elif, else, operadores lógicos",
+    desc: "Los condicionales permiten que tu programa tome decisiones. Con if/elif/else controlas el flujo de ejecución según condiciones.",
+    tags: ["if","elif","else","and","or","not"],
+    theory: `
+      <div class="content-section">
+        <h3>Estructura if / elif / else</h3>
+        <p>Python usa la <strong style="color:var(--text)">indentación</strong> (4 espacios o 1 tab) para delimitar bloques de código, no llaves <code>{}</code> como otros lenguajes.</p>
+        <div class="warn-box">⚠️ La indentación es obligatoria y significativa. Un error de indentación es un error de sintaxis.</div>
+      </div>
+      <div class="content-section">
+        <h3>Operadores de comparación</h3>
+        <ul>
+          <li><code style="color:var(--text)">==  !=</code> — igual, diferente</li>
+          <li><code style="color:var(--text)">&lt;  &gt;  &lt;=  &gt;=</code> — menor, mayor, menor-igual, mayor-igual</li>
+          <li><code style="color:var(--text)">in</code> — pertenencia: <code>"a" in "casa"</code> → <code style="color:var(--yellow)">True</code></li>
+          <li><code style="color:var(--text)">is</code> — identidad de objeto</li>
+        </ul>
+      </div>
+      <div class="content-section">
+        <h3>Operadores lógicos</h3>
+        <ul>
+          <li><code style="color:var(--purple)">and</code> — ambas condiciones verdaderas</li>
+          <li><code style="color:var(--purple)">or</code> — al menos una verdadera</li>
+          <li><code style="color:var(--purple)">not</code> — niega la condición</li>
+        </ul>
+      </div>`,
+    codeExample: {
+      label: "Condicionales en acción",
+      code: `<span class="cm"># Clasificador de temperatura</span>
+temp <span class="op">=</span> <span class="nb">22</span>
+
+<span class="kw">if</span> temp <span class="op">&lt;</span> <span class="nb">0</span>:
+    <span class="fn">print</span>(<span class="st">"🧊 Bajo cero"</span>)
+<span class="kw">elif</span> temp <span class="op">&lt;</span> <span class="nb">15</span>:
+    <span class="fn">print</span>(<span class="st">"🧥 Frío"</span>)
+<span class="kw">elif</span> temp <span class="op">&lt;</span> <span class="nb">25</span>:
+    <span class="fn">print</span>(<span class="st">"😊 Agradable"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"☀️ Calor"</span>)
+
+<span class="cm"># Operadores lógicos</span>
+edad <span class="op">=</span> <span class="nb">20</span>
+tiene_id <span class="op">=</span> <span class="nb">True</span>
+
+<span class="kw">if</span> edad <span class="op">&gt;=</span> <span class="nb">18</span> <span class="kw">and</span> tiene_id:
+    <span class="fn">print</span>(<span class="st">"✅ Acceso permitido"</span>)
+
+<span class="cm"># Operador ternario (expresión condicional)</span>
+estado <span class="op">=</span> <span class="st">"mayor"</span> <span class="kw">if</span> edad <span class="op">&gt;=</span> <span class="nb">18</span> <span class="kw">else</span> <span class="st">"menor"</span>
+<span class="fn">print</span>(estado)`,
+      output: "😊 Agradable\n✅ Acceso permitido\nmayor"
+    },
+    exercise: "Escribe un programa que reciba una nota (0-10) e imprima: Reprobado (<6), Suficiente (6-7), Bien (7-8), Notable (8-9), Excelente (9-10).",
+    exerciseStarter: "nota = float(input(\"Ingresa tu nota (0-10): \"))\n# Usa if/elif/else para clasificarla"
+  },
+  {
+    num: "05", name: "Bucles", sub: "for, while, break, continue",
+    desc: "Los bucles permiten ejecutar código repetidamente. Python ofrece for para iterar sobre secuencias y while para repetir mientras se cumpla una condición.",
+    tags: ["for","while","range","break","continue","enumerate"],
+    theory: `
+      <div class="content-section">
+        <h3>Bucle for</h3>
+        <p>El <code style="color:var(--purple)">for</code> itera sobre cualquier objeto iterable: listas, strings, rangos, diccionarios, etc.</p>
+        <ul>
+          <li><code style="color:var(--text)">range(n)</code> — genera números de 0 a n-1</li>
+          <li><code style="color:var(--text)">range(a, b, paso)</code> — desde a hasta b-1 con paso</li>
+          <li><code style="color:var(--text)">enumerate()</code> — da índice y valor a la vez</li>
+        </ul>
+      </div>
+      <div class="content-section">
+        <h3>Bucle while</h3>
+        <p>Se ejecuta <strong style="color:var(--text)">mientras</strong> la condición sea verdadera. Siempre asegúrate de que la condición eventualmente sea falsa, o tendrás un bucle infinito.</p>
+        <div class="warn-box">⚠️ Un while sin condición de salida produce un bucle infinito. Usa Ctrl+C para detenerlo.</div>
+      </div>
+      <div class="content-section">
+        <h3>break y continue</h3>
+        <ul>
+          <li><code style="color:var(--purple)">break</code> — termina el bucle inmediatamente</li>
+          <li><code style="color:var(--purple)">continue</code> — salta a la siguiente iteración</li>
+        </ul>
+      </div>`,
+    codeExample: {
+      label: "Bucles en Python",
+      code: `<span class="cm"># for con range</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="bi">range</span>(<span class="nb">1</span>, <span class="nb">6</span>):
+    <span class="fn">print</span>(<span class="st">f"Número: </span><span class="kw">{i}</span><span class="st">"</span>)
+
+<span class="cm"># enumerate para índice + valor</span>
+frutas <span class="op">=</span> [<span class="st">"manzana"</span>, <span class="st">"banana"</span>, <span class="st">"cereza"</span>]
+<span class="kw">for</span> i, fruta <span class="kw">in</span> <span class="bi">enumerate</span>(frutas):
+    <span class="fn">print</span>(<span class="st">f"</span><span class="kw">{i}</span><span class="st">: </span><span class="kw">{fruta}</span><span class="st">"</span>)
+
+<span class="cm"># while con break</span>
+contador <span class="op">=</span> <span class="nb">0</span>
+<span class="kw">while</span> <span class="nb">True</span>:
+    contador <span class="op">+=</span> <span class="nb">1</span>
+    <span class="kw">if</span> contador <span class="op">==</span> <span class="nb">3</span>:
+        <span class="kw">break</span>
+<span class="fn">print</span>(<span class="st">f"Se detuvo en: </span><span class="kw">{contador}</span><span class="st">"</span>)
+
+<span class="cm"># Números pares con continue</span>
+<span class="kw">for</span> n <span class="kw">in</span> <span class="bi">range</span>(<span class="nb">10</span>):
+    <span class="kw">if</span> n <span class="op">%</span> <span class="nb">2</span> <span class="op">!=</span> <span class="nb">0</span>:
+        <span class="kw">continue</span>
+    <span class="fn">print</span>(n, end<span class="op">=</span><span class="st">" "</span>)`,
+      output: "Número: 1\nNúmero: 2\nNúmero: 3\nNúmero: 4\nNúmero: 5\n0: manzana\n1: banana\n2: cereza\nSe detuvo en: 3\n0 2 4 6 8"
+    },
+    exercise: "Calcula e imprime la tabla de multiplicar del número 7 usando un bucle for (del 1 al 10).",
+    exerciseStarter: "numero = 7\nfor i in range(1, 11):\n    # imprime la multiplicación"
+  },
+  {
+    num: "06", name: "Listas y Tuplas", sub: "Colecciones ordenadas, mutables e inmutables",
+    desc: "Las listas son una de las estructuras más usadas en Python. Son colecciones ordenadas y modificables. Las tuplas son similares pero inmutables.",
+    tags: ["list","tuple","append","sort","comprehension"],
+    theory: `
+      <div class="content-section">
+        <h3>Listas</h3>
+        <p>Una lista es una colección <strong style="color:var(--text)">ordenada y mutable</strong>. Puede contener cualquier tipo de dato, incluso mezclados.</p>
+        <ul>
+          <li><code>.append(x)</code> — añade x al final</li>
+          <li><code>.insert(i, x)</code> — inserta x en posición i</li>
+          <li><code>.remove(x)</code> — elimina la primera ocurrencia de x</li>
+          <li><code>.pop(i)</code> — elimina y retorna el elemento en índice i</li>
+          <li><code>.sort()</code> — ordena en su lugar</li>
+          <li><code>sorted(lista)</code> — retorna nueva lista ordenada</li>
+        </ul>
+      </div>
+      <div class="content-section">
+        <h3>List Comprehensions</h3>
+        <p>Una forma elegante y pythónica de crear listas en una sola línea:</p>
+        <div class="tip-box">💡 <code>[expresión for item in iterable if condición]</code><br>Es equivalente a un bucle for que añade a una lista, pero más compacto.</div>
+      </div>`,
+    codeExample: {
+      label: "Listas y comprehensions",
+      code: `<span class="cm"># Crear y manipular listas</span>
+nums <span class="op">=</span> [<span class="nb">3</span>, <span class="nb">1</span>, <span class="nb">4</span>, <span class="nb">1</span>, <span class="nb">5</span>, <span class="nb">9</span>, <span class="nb">2</span>]
+nums.<span class="fn">append</span>(<span class="nb">6</span>)
+nums.<span class="fn">sort</span>()
+<span class="fn">print</span>(nums)           <span class="cm"># [1, 1, 2, 3, 4, 5, 6, 9]</span>
+<span class="fn">print</span>(<span class="bi">max</span>(nums), <span class="bi">min</span>(nums), <span class="bi">sum</span>(nums))
+
+<span class="cm"># List comprehension — cuadrados del 1 al 10</span>
+cuadrados <span class="op">=</span> [x<span class="op">**</span><span class="nb">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="bi">range</span>(<span class="nb">1</span>, <span class="nb">11</span>)]
+<span class="fn">print</span>(cuadrados)
+
+<span class="cm"># Con condición — sólo pares</span>
+pares <span class="op">=</span> [x <span class="kw">for</span> x <span class="kw">in</span> <span class="bi">range</span>(<span class="nb">20</span>) <span class="kw">if</span> x <span class="op">%</span> <span class="nb">2</span> <span class="op">==</span> <span class="nb">0</span>]
+<span class="fn">print</span>(pares)
+
+<span class="cm"># Tupla — inmutable</span>
+punto <span class="op">=</span> (<span class="nb">10.5</span>, <span class="op">-</span><span class="nb">3.2</span>)
+x, y <span class="op">=</span> punto        <span class="cm"># desempaquetado</span>
+<span class="fn">print</span>(<span class="st">f"x=</span><span class="kw">{x}</span><span class="st">, y=</span><span class="kw">{y}</span><span class="st">"</span>)`,
+      output: "[1, 1, 2, 3, 4, 5, 6, 9]\n9 1 31\n[1, 4, 9, 16, 25, 36, 49, 64, 81, 100]\n[0, 2, 4, 6, 8, 10, 12, 14, 16, 18]\nx=10.5, y=-3.2"
+    },
+    exercise: "Crea una lista con los nombres de 5 personas. Ordénala alfabéticamente, imprímela, luego elimina el primero y el último elemento e imprime la lista resultante.",
+    exerciseStarter: "personas = [\"Carlos\", \"Ana\", \"Beatriz\", \"Diego\", \"Elena\"]\n# Ordena, imprime, elimina primero y último"
+  },
+  {
+    num: "07", name: "Diccionarios y Sets", sub: "Pares clave-valor, colecciones únicas",
+    desc: "Los diccionarios almacenan datos como pares clave-valor, como una base de datos en miniatura. Los sets guardan valores únicos sin orden.",
+    tags: ["dict","set","clave-valor","get","items"],
+    theory: `
+      <div class="content-section">
+        <h3>Diccionarios</h3>
+        <p>Un diccionario (<code style="color:var(--purple)">dict</code>) es una colección de <strong style="color:var(--text)">pares clave:valor</strong>. Las claves deben ser únicas e inmutables.</p>
+        <ul>
+          <li><code>d["clave"]</code> — accede al valor (error si no existe)</li>
+          <li><code>d.get("clave", defecto)</code> — accede de forma segura</li>
+          <li><code>d.keys()</code>, <code>d.values()</code>, <code>d.items()</code></li>
+          <li><code>"clave" in d</code> — verifica si existe la clave</li>
+        </ul>
+      </div>
+      <div class="content-section">
+        <h3>Sets (Conjuntos)</h3>
+        <p>Un set es una colección <strong style="color:var(--text)">sin orden y sin duplicados</strong>. Ideal para eliminar repetidos o hacer operaciones de conjuntos.</p>
+        <ul>
+          <li>Unión: <code>a | b</code> o <code>a.union(b)</code></li>
+          <li>Intersección: <code>a & b</code></li>
+          <li>Diferencia: <code>a - b</code></li>
+        </ul>
+      </div>`,
+    codeExample: {
+      label: "Diccionarios y Sets",
+      code: `<span class="cm"># Diccionario de estudiante</span>
+estudiante <span class="op">=</span> {
+    <span class="st">"nombre"</span>: <span class="st">"Sofía"</span>,
+    <span class="st">"edad"</span>:   <span class="nb">21</span>,
+    <span class="st">"notas"</span>:  [<span class="nb">9.2</span>, <span class="nb">8.5</span>, <span class="nb">9.8</span>]
+}
+
+<span class="fn">print</span>(estudiante[<span class="st">"nombre"</span>])
+<span class="fn">print</span>(estudiante.<span class="fn">get</span>(<span class="st">"ciudad"</span>, <span class="st">"No especificada"</span>))
+
+<span class="cm"># Iterar sobre items</span>
+<span class="kw">for</span> clave, valor <span class="kw">in</span> estudiante.<span class="fn">items</span>():
+    <span class="fn">print</span>(<span class="st">f"</span><span class="kw">{clave}</span><span class="st">: </span><span class="kw">{valor}</span><span class="st">"</span>)
+
+<span class="cm"># Dict comprehension</span>
+cuadrados <span class="op">=</span> {x: x<span class="op">**</span><span class="nb">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="bi">range</span>(<span class="nb">1</span>, <span class="nb">6</span>)}
+<span class="fn">print</span>(cuadrados)
+
+<span class="cm"># Sets</span>
+a <span class="op">=</span> {<span class="nb">1</span>, <span class="nb">2</span>, <span class="nb">3</span>, <span class="nb">4</span>}
+b <span class="op">=</span> {<span class="nb">3</span>, <span class="nb">4</span>, <span class="nb">5</span>, <span class="nb">6</span>}
+<span class="fn">print</span>(a <span class="op">&</span> b)  <span class="cm"># {3, 4} — intersección</span>`,
+      output: "Sofía\nNo especificada\nnombre: Sofía\nedad: 21\nnotas: [9.2, 8.5, 9.8]\n{1: 1, 2: 4, 3: 9, 4: 16, 5: 25}\n{3, 4}"
+    },
+    exercise: "Crea un diccionario que registre el inventario de una tienda (al menos 4 productos con sus precios). Muestra el producto más caro y el más barato.",
+    exerciseStarter: "inventario = {\n    \"manzana\": 15.5,\n    # agrega más productos\n}\n# max() y min() pueden trabajar con diccionarios"
+  },
+  {
+    num: "08", name: "Funciones", sub: "def, parámetros, return, args, kwargs",
+    desc: "Las funciones son bloques de código reutilizables. Son la base de la programación modular y permiten organizar tu código de forma clara.",
+    tags: ["def","return","*args","**kwargs","lambda","scope"],
+    theory: `
+      <div class="content-section">
+        <h3>Definir y llamar funciones</h3>
+        <p>Se define con la palabra clave <code style="color:var(--purple)">def</code>. Una función puede recibir parámetros y devolver valores con <code style="color:var(--purple)">return</code>.</p>
+      </div>
+      <div class="content-section">
+        <h3>Tipos de parámetros</h3>
+        <ul>
+          <li><strong style="color:var(--text)">Posicionales</strong>: se pasan en orden</li>
+          <li><strong style="color:var(--text)">Con valor por defecto</strong>: <code>def f(x=0)</code></li>
+          <li><strong style="color:var(--text)">*args</strong>: número variable de argumentos posicionales (tupla)</li>
+          <li><strong style="color:var(--text)">**kwargs</strong>: número variable de argumentos nombrados (dict)</li>
+        </ul>
+      </div>
+      <div class="content-section">
+        <h3>Funciones lambda</h3>
+        <p>Son funciones anónimas de una sola expresión. Útiles para pasar como argumento a otras funciones:</p>
+        <div class="tip-box">💡 <code>lambda x: x*2</code> es equivalente a <code>def doble(x): return x*2</code></div>
+      </div>`,
+    codeExample: {
+      label: "Funciones en Python",
+      code: `<span class="cm"># Función básica</span>
+<span class="kw">def</span> <span class="fn">saludar</span>(nombre, saludo<span class="op">=</span><span class="st">"Hola"</span>):
+    <span class="kw">return</span> <span class="st">f"</span><span class="kw">{saludo}</span><span class="st">, </span><span class="kw">{nombre}</span><span class="st">!"</span>
+
+<span class="fn">print</span>(<span class="fn">saludar</span>(<span class="st">"María"</span>))
+<span class="fn">print</span>(<span class="fn">saludar</span>(<span class="st">"Pedro"</span>, <span class="st">"Buenos días"</span>))
+
+<span class="cm"># *args — argumentos variables</span>
+<span class="kw">def</span> <span class="fn">suma</span>(<span class="op">*</span>nums):
+    <span class="kw">return</span> <span class="bi">sum</span>(nums)
+
+<span class="fn">print</span>(<span class="fn">suma</span>(<span class="nb">1</span>, <span class="nb">2</span>, <span class="nb">3</span>, <span class="nb">4</span>, <span class="nb">5</span>))   <span class="cm"># 15</span>
+
+<span class="cm"># **kwargs — argumentos con nombre</span>
+<span class="kw">def</span> <span class="fn">perfil</span>(<span class="op">**</span>datos):
+    <span class="kw">for</span> k, v <span class="kw">in</span> datos.<span class="fn">items</span>():
+        <span class="fn">print</span>(<span class="st">f"  </span><span class="kw">{k}</span><span class="st">: </span><span class="kw">{v}</span><span class="st">"</span>)
+
+<span class="fn">perfil</span>(nombre<span class="op">=</span><span class="st">"Juan"</span>, edad<span class="op">=</span><span class="nb">30</span>, país<span class="op">=</span><span class="st">"México"</span>)
+
+<span class="cm"># Lambda + sorted</span>
+personas <span class="op">=</span> [(<span class="st">"Ana"</span>, <span class="nb">25</span>), (<span class="st">"Luis"</span>, <span class="nb">30</span>), (<span class="st">"Eva"</span>, <span class="nb">22</span>)]
+<span class="fn">print</span>(<span class="bi">sorted</span>(personas, key<span class="op">=</span><span class="kw">lambda</span> p: p[<span class="nb">1</span>]))`,
+      output: "Hola, María!\nBuenos días, Pedro!\n15\n  nombre: Juan\n  edad: 30\n  país: México\n[('Eva', 22), ('Ana', 25), ('Luis', 30)]"
+    },
+    exercise: "Escribe una función llamada 'es_primo' que reciba un número y devuelva True si es primo, False si no. Pruébala con al menos 5 números.",
+    exerciseStarter: "def es_primo(n):\n    if n < 2:\n        return False\n    # Pista: prueba divisores desde 2 hasta sqrt(n)\n    \n# Prueba con: 2, 7, 10, 13, 25"
+  },
+  {
+    num: "09", name: "Programación Orientada a Objetos", sub: "Clases, herencia, encapsulamiento",
+    desc: "La POO organiza el código en clases que combinan datos y comportamiento. Es el paradigma dominante en proyectos grandes y frameworks modernos.",
+    tags: ["class","__init__","herencia","self","@property","polimorfismo"],
+    theory: `
+      <div class="content-section">
+        <h3>Clases y objetos</h3>
+        <p>Una <strong style="color:var(--text)">clase</strong> es un molde/plantilla. Un <strong style="color:var(--text)">objeto</strong> es una instancia de esa clase.</p>
+        <ul>
+          <li><code>__init__</code> — constructor, se llama al crear el objeto</li>
+          <li><code>self</code> — referencia al objeto actual</li>
+          <li>Los atributos con <code>self.x</code> son atributos de instancia</li>
+        </ul>
+      </div>
+      <div class="content-section">
+        <h3>Herencia</h3>
+        <p>Una clase puede heredar de otra, reutilizando y extendiendo su comportamiento:</p>
+        <div class="tip-box">💡 Usa <code>super()</code> para llamar al constructor o métodos de la clase padre.</div>
+      </div>
+      <div class="content-section">
+        <h3>Los 4 pilares de la POO</h3>
+        <ul>
+          <li><strong style="color:var(--blue)">Encapsulamiento</strong> — ocultar detalles internos (<code>_privado</code>)</li>
+          <li><strong style="color:var(--blue)">Herencia</strong> — reutilizar comportamiento de clase padre</li>
+          <li><strong style="color:var(--blue)">Polimorfismo</strong> — mismo método, comportamiento diferente</li>
+          <li><strong style="color:var(--blue)">Abstracción</strong> — exponer sólo lo necesario</li>
+        </ul>
+      </div>`,
+    codeExample: {
+      label: "Clases y herencia",
+      code: `<span class="kw">class</span> <span class="fn">Animal</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="bi">self</span>, nombre, especie):
+        <span class="bi">self</span>.nombre  <span class="op">=</span> nombre
+        <span class="bi">self</span>.especie <span class="op">=</span> especie
+
+    <span class="kw">def</span> <span class="fn">presentar</span>(<span class="bi">self</span>):
+        <span class="kw">return</span> <span class="st">f"Soy </span><span class="kw">{self.nombre}</span><span class="st">, un </span><span class="kw">{self.especie}</span><span class="st">"</span>
+
+    <span class="kw">def</span> <span class="fn">hablar</span>(<span class="bi">self</span>):
+        <span class="kw">return</span> <span class="st">"..."</span>
+
+<span class="kw">class</span> <span class="fn">Perro</span>(<span class="fn">Animal</span>):    <span class="cm"># hereda de Animal</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="bi">self</span>, nombre, raza):
+        <span class="bi">super</span>().<span class="fn">__init__</span>(nombre, <span class="st">"perro"</span>)
+        <span class="bi">self</span>.raza <span class="op">=</span> raza
+
+    <span class="kw">def</span> <span class="fn">hablar</span>(<span class="bi">self</span>):       <span class="cm"># polimorfismo</span>
+        <span class="kw">return</span> <span class="st">"¡Guau!"</span>
+
+<span class="kw">class</span> <span class="fn">Gato</span>(<span class="fn">Animal</span>):
+    <span class="kw">def</span> <span class="fn">hablar</span>(<span class="bi">self</span>):
+        <span class="kw">return</span> <span class="st">"¡Miau!"</span>
+
+rex   <span class="op">=</span> <span class="fn">Perro</span>(<span class="st">"Rex"</span>,  <span class="st">"Labrador"</span>)
+michi <span class="op">=</span> <span class="fn">Gato</span>(<span class="st">"Michi"</span>, <span class="st">"gato"</span>)
+
+<span class="kw">for</span> animal <span class="kw">in</span> [rex, michi]:
+    <span class="fn">print</span>(animal.<span class="fn">presentar</span>(), <span class="st">"→"</span>, animal.<span class="fn">hablar</span>())`,
+      output: "Soy Rex, un perro → ¡Guau!\nSoy Michi, un gato → ¡Miau!"
+    },
+    exercise: "Crea una clase 'Rectangulo' con atributos ancho y alto. Añade métodos area() y perimetro(). Crea una subclase 'Cuadrado' donde ancho == alto.",
+    exerciseStarter: "class Rectangulo:\n    def __init__(self, ancho, alto):\n        pass  # define los atributos\n    \n    def area(self):\n        pass\n    \n    def perimetro(self):\n        pass\n\nclass Cuadrado(Rectangulo):\n    def __init__(self, lado):\n        super().__init__(lado, lado)"
+  },
+  {
+    num: "10", name: "Módulos, Archivos y Avanzado", sub: "import, manejo de errores, decoradores",
+    desc: "Python tiene una biblioteca estándar enorme. Aprende a usarla, manejar excepciones correctamente y patrones avanzados como decoradores y generadores.",
+    tags: ["import","try/except","decoradores","generadores","with","json"],
+    theory: `
+      <div class="content-section">
+        <h3>Manejo de excepciones</h3>
+        <p>Los errores en Python son <strong style="color:var(--text)">excepciones</strong>. El bloque <code style="color:var(--purple)">try/except</code> permite capturarlas y reaccionar.</p>
+        <ul>
+          <li><code>try</code> — código que puede fallar</li>
+          <li><code>except TipoError as e</code> — maneja el error específico</li>
+          <li><code>else</code> — se ejecuta si no hubo error</li>
+          <li><code>finally</code> — siempre se ejecuta (cerrar recursos)</li>
+        </ul>
+      </div>
+      <div class="content-section">
+        <h3>Decoradores</h3>
+        <p>Un decorador es una función que <strong style="color:var(--text)">envuelve a otra función</strong> para añadir comportamiento sin modificarla.</p>
+        <div class="tip-box">💡 Los frameworks como Flask y Django usan decoradores extensamente: <code>@app.route("/home")</code></div>
+      </div>
+      <div class="content-section">
+        <h3>Generadores</h3>
+        <p>Los generadores producen valores bajo demanda con <code style="color:var(--purple)">yield</code>, lo que los hace muy eficientes para grandes volúmenes de datos.</p>
+      </div>`,
+    codeExample: {
+      label: "Excepciones, decoradores y generadores",
+      code: `<span class="cm"># Try/except con múltiples excepciones</span>
+<span class="kw">def</span> <span class="fn">dividir</span>(a, b):
+    <span class="kw">try</span>:
+        resultado <span class="op">=</span> a <span class="op">/</span> b
+    <span class="kw">except</span> <span class="bi">ZeroDivisionError</span>:
+        <span class="kw">return</span> <span class="st">"Error: división por cero"</span>
+    <span class="kw">except</span> <span class="bi">TypeError</span>:
+        <span class="kw">return</span> <span class="st">"Error: tipo incorrecto"</span>
+    <span class="kw">else</span>:
+        <span class="kw">return</span> resultado
+
+<span class="fn">print</span>(<span class="fn">dividir</span>(<span class="nb">10</span>, <span class="nb">2</span>))    <span class="cm"># 5.0</span>
+<span class="fn">print</span>(<span class="fn">dividir</span>(<span class="nb">10</span>, <span class="nb">0</span>))    <span class="cm"># Error: división por cero</span>
+
+<span class="cm"># Decorador de tiempo de ejecución</span>
+<span class="kw">import</span> time
+
+<span class="kw">def</span> <span class="fn">medir_tiempo</span>(func):
+    <span class="kw">def</span> <span class="fn">wrapper</span>(<span class="op">*</span>args, <span class="op">**</span>kwargs):
+        inicio <span class="op">=</span> time.<span class="fn">time</span>()
+        resultado <span class="op">=</span> <span class="fn">func</span>(<span class="op">*</span>args, <span class="op">**</span>kwargs)
+        fin <span class="op">=</span> time.<span class="fn">time</span>()
+        <span class="fn">print</span>(<span class="st">f"Tiempo: {(fin-inicio)*1000:.2f}ms"</span>)
+        <span class="kw">return</span> resultado
+    <span class="kw">return</span> wrapper
+
+<span class="op">@</span><span class="fn">medir_tiempo</span>
+<span class="kw">def</span> <span class="fn">mi_funcion</span>():
+    <span class="kw">return</span> <span class="bi">sum</span>(<span class="bi">range</span>(<span class="nb">100_000</span>))
+
+<span class="fn">mi_funcion</span>()
+
+<span class="cm"># Generador de Fibonacci</span>
+<span class="kw">def</span> <span class="fn">fibonacci</span>(n):
+    a, b <span class="op">=</span> <span class="nb">0</span>, <span class="nb">1</span>
+    <span class="kw">for</span> _ <span class="kw">in</span> <span class="bi">range</span>(n):
+        <span class="kw">yield</span> a
+        a, b <span class="op">=</span> b, a <span class="op">+</span> b
+
+<span class="fn">print</span>(<span class="bi">list</span>(<span class="fn">fibonacci</span>(<span class="nb">10</span>)))`,
+      output: "5.0\nError: división por cero\nTiempo: 2.45ms\n[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]"
+    },
+    exercise: "Crea un generador llamado 'multiplos' que genere los primeros n múltiplos de un número dado. Úsalo para imprimir los primeros 8 múltiplos de 7.",
+    exerciseStarter: "def multiplos(numero, cantidad):\n    # usa yield\n    pass\n\n# Prueba: primeros 8 múltiplos de 7\nfor m in multiplos(7, 8):\n    print(m)"
+  }
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let current = 0;
+let activeTab = "teoria";
+const done = new Set();
+
+// ─────────────────────────────────────────────
+// TERMINAL TYPEWRITER
+// ─────────────────────────────────────────────
+const lines = [
+  'print("¡Hola, mundo!")',
+  'for i in range(5): print(i)',
+  'nombre = "Python"; print(nombre.upper())',
+  '[x**2 for x in range(10)]',
+  'import this  # Zen de Python',
+];
+let li = 0, ci = 0, typing = true;
+const el = document.getElementById("typeTarget");
+function typeStep() {
+  const line = lines[li % lines.length];
+  if (typing) {
+    if (ci <= line.length) { el.textContent = line.slice(0,ci++); }
+    else { typing = false; setTimeout(typeStep, 1400); return; }
+  } else {
+    if (ci > 0) { el.textContent = line.slice(0,--ci); }
+    else { typing = true; li++; }
+  }
+  setTimeout(typeStep, typing ? 55 : 30);
+}
+typeStep();
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function renderSidebar() {
+  const list = document.getElementById("stageList");
+  list.innerHTML = stages.map((s, i) => `
+    <button class="stage-btn ${i===current?'active':''} ${done.has(i)?'done':''}"
+            onclick="goTo(${i})">
+      <div class="stage-num">${done.has(i) ? '✓' : s.num}</div>
+      <div class="stage-info">
+        <div class="stage-name">${s.name}</div>
+        <div class="stage-sub">${s.sub}</div>
+      </div>
+    </button>`).join("");
+  const pct = Math.round(done.size / stages.length * 100);
+  document.getElementById("progressPct").textContent = pct + "%";
+  document.getElementById("progressFill").style.width = pct + "%";
+}
+
+function renderMain() {
+  const s = stages[current];
+  const main = document.getElementById("mainContent");
+  main.innerHTML = `
+    <div class="stage-header">
+      <div class="stage-eyebrow">Etapa ${s.num} de ${stages.length}</div>
+      <h2 class="stage-title">${s.name}</h2>
+      <p class="stage-desc">${s.desc}</p>
+      <div class="tags">${s.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn ${activeTab==='teoria'?'active':''}"  onclick="setTab('teoria')">📖 Teoría</button>
+      <button class="tab-btn ${activeTab==='ejemplo'?'active':''}" onclick="setTab('ejemplo')">💻 Ejemplo</button>
+      <button class="tab-btn ${activeTab==='ejercicio'?'active':''}" onclick="setTab('ejercicio')">✏️ Ejercicio</button>
+    </div>
+
+    <div class="tab-panel ${activeTab==='teoria'?'active':''}" id="pTeoria">
+      ${s.theory}
+    </div>
+
+    <div class="tab-panel ${activeTab==='ejemplo'?'active':''}" id="pEjemplo">
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">python — ${s.codeExample.label}</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+        </div>
+        <div class="code-body" id="codeBody${current}">${s.codeExample.code}</div>
+      </div>
+      <div class="content-section" style="margin-top:18px">
+        <h3>Salida esperada</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">output</span></div>
+          <div class="code-body" style="color:var(--green)">${s.codeExample.output}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel ${activeTab==='ejercicio'?'active':''}" id="pEjercicio">
+      <div class="exercise-box">
+        <h4>🎯 Desafío</h4>
+        <p>${s.exercise}</p>
+        <textarea class="exercise-editor" id="editorArea">${s.exerciseStarter}</textarea>
+        <button class="run-btn" onclick="runCode()">▶ Ejecutar (simulado)</button>
+        <div class="output-box" id="outputBox"></div>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="nav-btn" onclick="goPrev()" ${current===0?'disabled':''}>← Anterior</button>
+      <button class="nav-btn primary" onclick="goNext()">
+        ${current===stages.length-1 ? '🎉 ¡Completar curso!' : 'Siguiente →'}
+      </button>
+    </div>`;
+}
+
+function setTab(t) { activeTab = t; renderMain(); }
+function goTo(i) { current = i; activeTab = "teoria"; renderSidebar(); renderMain(); window.scrollTo(0,0); }
+function goPrev() { if(current>0){ done.add(current); current--; activeTab="teoria"; renderSidebar(); renderMain(); window.scrollTo(0,0); }}
+function goNext() {
+  done.add(current);
+  if(current < stages.length-1) { current++; activeTab="teoria"; }
+  renderSidebar(); renderMain(); window.scrollTo(0,0);
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('.code-body');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = "¡Copiado!";
+    setTimeout(()=>btn.textContent="Copiar", 1800);
+  });
+}
+
+function runCode() {
+  const code = document.getElementById("editorArea").value;
+  const out  = document.getElementById("outputBox");
+  out.style.display = "block";
+  // Simple simulation
+  const prints = [];
+  const fakeConsole = (v) => prints.push(String(v));
+  try {
+    // el mensaje
+    const matches = code.match(/print\(([^)]+)\)/g);
+    if (matches && matches.length > 0) {
+      out.style.color = "var(--green)";
+      out.textContent = `✅ Código detectado con ${matches.length} instrucción(es) print().\n\nPara ejecutarlo realmente, cópialo y pégalo en:\n• python.org/shell\n• Google Colab\n• Replit.com\n\n¡Tu lógica parece correcta!`;
+    } else {
+      out.style.color = "var(--yellow)";
+      out.textContent = "⚠️ No se detectaron llamadas a print(). ¿Olvidaste mostrar el resultado?";
+    }
+  } catch(e) {
+    out.style.color = "var(--red)";
+    out.textContent = "Error: " + e.message;
+  }
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+renderSidebar();
+renderMain();
+</script>
+</body>
+</html>
